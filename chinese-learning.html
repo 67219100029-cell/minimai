@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HanziMaster - เรียนภาษาจีน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-0: #0a0a0b;
+  --bg-1: #111114;
+  --bg-2: #18181c;
+  --bg-3: #222228;
+  --bg-card: #1c1c21;
+  --border: rgba(255,255,255,0.07);
+  --border-light: rgba(255,255,255,0.12);
+  --silver: #c8c8d2;
+  --silver-dim: #8a8a96;
+  --silver-bright: #e8e8f0;
+  --accent: #9898b0;
+  --accent-bright: #c0c0d8;
+  --gold: #c8a86c;
+  --gold-dim: #8a7040;
+  --success: #4a9a6a;
+  --danger: #9a4a4a;
+  --text-1: #f0f0f4;
+  --text-2: #a0a0b0;
+  --text-3: #606070;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --shadow-sm: 0 2px 12px rgba(0,0,0,0.4);
+  --shadow-md: 0 8px 32px rgba(0,0,0,0.5);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,0.6);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { font-size:16px; background:var(--bg-0); }
+body {
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg-0);
+  color:var(--text-1);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* NOISE OVERLAY */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:9999;
+  opacity:0.4;
+}
+
+/* PAGES */
+.page { display:none; min-height:100vh; padding:0; animation:fadeIn 0.35s ease; }
+.page.active { display:flex; flex-direction:column; }
+@keyframes fadeIn { from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none} }
+
+/* TOP BAR */
+.topbar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 20px;
+  background:rgba(10,10,11,0.85);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  position:sticky; top:0; z-index:100;
+}
+.topbar-logo {
+  font-family:'DM Serif Display',serif;
+  font-size:18px;
+  color:var(--silver-bright);
+  letter-spacing:0.5px;
+}
+.topbar-logo span { color:var(--gold); }
+.topbar-actions { display:flex; gap:8px; }
+
+/* BUTTONS */
+.btn {
+  display:inline-flex; align-items:center; justify-content:center;
+  gap:6px;
+  padding:10px 20px;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--border-light);
+  background:var(--bg-3);
+  color:var(--text-1);
+  font-family:'DM Sans',sans-serif;
+  font-size:14px;
+  font-weight:500;
+  cursor:pointer;
+  transition:all 0.2s ease;
+  text-decoration:none;
+  white-space:nowrap;
+}
+.btn:hover { background:var(--bg-card); border-color:var(--accent); color:var(--silver-bright); transform:translateY(-1px); }
+.btn:active { transform:scale(0.97); }
+.btn-primary {
+  background:linear-gradient(135deg,#2a2a36,#1e1e28);
+  border-color:var(--accent);
+  color:var(--silver-bright);
+}
+.btn-primary:hover { background:linear-gradient(135deg,#32324a,#26263a); border-color:var(--accent-bright); }
+.btn-gold {
+  background:linear-gradient(135deg,#2a2418,#1e1a10);
+  border-color:var(--gold-dim);
+  color:var(--gold);
+}
+.btn-gold:hover { background:linear-gradient(135deg,#332c1e,#26221a); border-color:var(--gold); }
+.btn-ghost { background:transparent; border-color:transparent; color:var(--text-2); }
+.btn-ghost:hover { background:var(--bg-2); border-color:var(--border); color:var(--text-1); }
+.btn-sm { padding:7px 14px; font-size:13px; }
+.btn-lg { padding:14px 28px; font-size:15px; border-radius:var(--radius-md); }
+.btn-block { width:100%; }
+.btn-danger { border-color:#6a2020; color:#f08080; }
+.btn-danger:hover { background:#2a1010; }
+.btn-success { border-color:#1a5a30; color:#60d080; }
+.btn-success:hover { background:#0a2a18; }
+
+/* CARDS */
+.card {
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  padding:20px;
+  transition:border-color 0.2s;
+}
+.card:hover { border-color:var(--border-light); }
+.card-glass {
+  background:rgba(28,28,33,0.6);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--border-light);
+}
+
+/* INPUTS */
+.input-group { display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+.input-label { font-size:12px; color:var(--text-2); letter-spacing:0.5px; text-transform:uppercase; }
+.input {
+  background:var(--bg-2);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:12px 16px;
+  color:var(--text-1);
+  font-family:'DM Sans',sans-serif;
+  font-size:15px;
+  outline:none;
+  transition:border-color 0.2s;
+  width:100%;
+}
+.input:focus { border-color:var(--accent); }
+.input::placeholder { color:var(--text-3); }
+
+/* BADGE */
+.badge {
+  display:inline-flex; align-items:center;
+  padding:3px 10px;
+  border-radius:100px;
+  font-size:11px;
+  font-weight:500;
+  letter-spacing:0.3px;
+}
+.badge-silver { background:rgba(168,168,188,0.12); color:var(--silver); border:1px solid rgba(168,168,188,0.2); }
+.badge-gold { background:rgba(200,168,108,0.1); color:var(--gold); border:1px solid rgba(200,168,108,0.2); }
+.badge-locked { background:rgba(90,90,100,0.15); color:var(--text-3); border:1px solid var(--border); }
+.badge-success { background:rgba(74,154,106,0.15); color:#6ad090; border:1px solid rgba(74,154,106,0.3); }
+.badge-danger { background:rgba(154,74,74,0.15); color:#f09090; border:1px solid rgba(154,74,74,0.3); }
+
+/* PROGRESS */
+.progress-track {
+  background:var(--bg-3);
+  border-radius:100px;
+  height:6px;
+  overflow:hidden;
+}
+.progress-fill {
+  height:100%;
+  background:linear-gradient(90deg,var(--accent),var(--silver));
+  border-radius:100px;
+  transition:width 0.6s ease;
+}
+
+/* DIVIDER */
+.divider { height:1px; background:var(--border); margin:20px 0; }
+
+/* SCROLLABLE */
+.scroll-area { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+.scroll-area::-webkit-scrollbar { width:0; }
+
+/* CHINESE TEXT */
+.zh { font-family:'Noto Sans SC',sans-serif; }
+
+/* TOAST */
+#toast {
+  position:fixed; bottom:90px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:var(--bg-3); border:1px solid var(--border-light);
+  padding:10px 20px; border-radius:100px;
+  font-size:13px; color:var(--silver);
+  opacity:0; transition:all 0.3s ease; z-index:999; white-space:nowrap;
+  pointer-events:none;
+}
+#toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  display:flex; align-items:center; justify-content:space-around;
+  background:rgba(10,10,11,0.92);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  padding:10px 0 calc(10px + env(safe-area-inset-bottom));
+  position:fixed; bottom:0; left:0; right:0; z-index:100;
+}
+.nav-item {
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  padding:6px 16px; border-radius:var(--radius-sm);
+  cursor:pointer; color:var(--text-3);
+  font-size:10px; font-weight:500;
+  transition:all 0.2s;
+  border:none; background:none; letter-spacing:0.3px;
+}
+.nav-item.active { color:var(--silver-bright); }
+.nav-item svg { width:22px; height:22px; stroke-width:1.5; }
+
+/* SECTION HEADERS */
+.section-title {
+  font-size:11px; font-weight:600; letter-spacing:1.5px;
+  text-transform:uppercase; color:var(--text-3);
+  margin-bottom:12px;
+}
+
+/* ===================== PAGE: SPLASH ===================== */
+#page-splash {
+  background:var(--bg-0);
+  align-items:center; justify-content:center;
+  text-align:center; padding:40px 24px;
+  position:relative;
+}
+.splash-glow {
+  position:absolute; top:0; left:50%; transform:translateX(-50%);
+  width:400px; height:400px;
+  background:radial-gradient(circle,rgba(150,140,200,0.08) 0%,transparent 70%);
+  pointer-events:none;
+}
+.splash-char {
+  font-family:'Noto Sans SC',sans-serif;
+  font-size:96px; font-weight:700;
+  color:transparent;
+  -webkit-text-stroke:1px rgba(200,168,108,0.3);
+  line-height:1; margin-bottom:32px;
+  animation:float 4s ease-in-out infinite;
+}
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+.splash-logo {
+  font-family:'DM Serif Display',serif;
+  font-size:36px; color:var(--silver-bright); margin-bottom:8px;
+}
+.splash-logo span { color:var(--gold); }
+.splash-tagline { font-size:14px; color:var(--text-2); margin-bottom:48px; line-height:1.6; }
+.splash-stats {
+  display:flex; justify-content:center; gap:32px; margin-bottom:48px;
+}
+.splash-stat-num { font-size:22px; font-weight:500; color:var(--silver-bright); }
+.splash-stat-label { font-size:11px; color:var(--text-3); margin-top:2px; }
+
+/* ===================== PAGE: AUTH ===================== */
+#page-auth { background:var(--bg-0); padding:0; align-items:stretch; }
+.auth-header {
+  padding:40px 24px 24px;
+  text-align:center;
+}
+.auth-title { font-family:'DM Serif Display',serif; font-size:28px; color:var(--silver-bright); margin-bottom:8px; }
+.auth-sub { font-size:14px; color:var(--text-2); }
+.auth-body { flex:1; padding:0 24px 120px; }
+.auth-tabs {
+  display:flex; gap:0; margin-bottom:28px;
+  background:var(--bg-2); border-radius:var(--radius-sm);
+  padding:4px;
+}
+.auth-tab {
+  flex:1; padding:9px; text-align:center;
+  font-size:13px; font-weight:500;
+  border-radius:7px; cursor:pointer;
+  color:var(--text-2); transition:all 0.2s;
+  border:none; background:none;
+}
+.auth-tab.active {
+  background:var(--bg-card); color:var(--silver-bright);
+  box-shadow:var(--shadow-sm);
+}
+
+/* ===================== PAGE: HOME/DASHBOARD ===================== */
+.home-hero {
+  padding:28px 20px 20px;
+  background:linear-gradient(180deg,var(--bg-1) 0%,var(--bg-0) 100%);
+}
+.home-greeting { font-size:13px; color:var(--text-2); margin-bottom:4px; }
+.home-name { font-family:'DM Serif Display',serif; font-size:26px; color:var(--silver-bright); }
+.streak-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  background:rgba(200,168,108,0.1);
+  border:1px solid rgba(200,168,108,0.2);
+  border-radius:100px; padding:5px 12px;
+  font-size:12px; color:var(--gold);
+  margin-top:10px;
+}
+.home-content { padding:0 16px 100px; }
+.home-stats-row {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:10px; margin:16px 0;
+}
+.stat-card {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:var(--radius-md); padding:16px;
+}
+.stat-card-num { font-size:24px; font-weight:500; color:var(--silver-bright); }
+.stat-card-label { font-size:11px; color:var(--text-3); margin-top:2px; }
+.daily-challenge {
+  background:linear-gradient(135deg,#1a1a24,#141420);
+  border:1px solid rgba(152,152,176,0.2);
+  border-radius:var(--radius-md);
+  padding:20px; margin:12px 0;
+  position:relative; overflow:hidden;
+}
+.daily-challenge::before {
+  content:'';
+  position:absolute; top:-20px; right:-20px;
+  width:80px; height:80px;
+  background:radial-gradient(circle,rgba(152,152,176,0.08),transparent);
+  border-radius:50%;
+}
+
+/* ===================== PAGE: LEVELS ===================== */
+.levels-header { padding:24px 20px 16px; }
+.levels-list { padding:0 16px 100px; display:flex; flex-direction:column; gap:12px; }
+.level-card {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:var(--radius-md); padding:20px;
+  display:flex; align-items:center; gap:16px;
+  cursor:pointer; transition:all 0.2s; text-decoration:none; color:inherit;
+}
+.level-card:hover { border-color:var(--border-light); transform:translateX(4px); }
+.level-card.locked { opacity:0.6; cursor:default; }
+.level-card.locked:hover { transform:none; border-color:var(--border); }
+.level-icon {
+  width:48px; height:48px; border-radius:var(--radius-sm);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Noto Sans SC',sans-serif; font-size:22px;
+  background:var(--bg-3); border:1px solid var(--border);
+  flex-shrink:0;
+}
+.level-icon.unlocked { background:linear-gradient(135deg,#1e1e2a,#16162a); border-color:rgba(152,152,176,0.3); }
+.level-icon.gold-tier { background:linear-gradient(135deg,#1e1a10,#16120a); border-color:rgba(200,168,108,0.3); }
+.level-meta { flex:1; min-width:0; }
+.level-name { font-weight:500; font-size:15px; color:var(--silver-bright); }
+.level-desc { font-size:12px; color:var(--text-2); margin-top:2px; }
+.level-progress { margin-top:8px; }
+.level-lock-icon { color:var(--text-3); flex-shrink:0; }
+
+/* ===================== PAGE: QUIZ ===================== */
+#page-quiz { background:var(--bg-0); padding:0; }
+.quiz-header {
+  padding:16px 20px;
+  display:flex; align-items:center; gap:12px;
+}
+.quiz-progress-text { font-size:12px; color:var(--text-2); margin-left:auto; }
+.quiz-body { flex:1; padding:20px 20px 0; display:flex; flex-direction:column; }
+.quiz-card {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:var(--radius-xl); padding:32px 24px;
+  text-align:center; margin-bottom:24px;
+  position:relative;
+}
+.quiz-char {
+  font-family:'Noto Sans SC',sans-serif;
+  font-size:72px; font-weight:700;
+  color:var(--text-1); line-height:1;
+  margin-bottom:16px;
+}
+.quiz-pinyin { font-size:14px; color:var(--accent-bright); letter-spacing:1px; margin-bottom:8px; }
+.quiz-hint { font-size:12px; color:var(--text-3); }
+.quiz-options {
+  display:flex; flex-direction:column; gap:10px;
+  padding:0 0 100px;
+}
+.quiz-option {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:var(--radius-md); padding:16px 20px;
+  cursor:pointer; text-align:left;
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:15px; color:var(--text-1); font-family:'DM Sans',sans-serif;
+  transition:all 0.15s; border:none; width:100%;
+}
+.quiz-option:hover { background:var(--bg-3); border:1px solid var(--border-light); }
+.quiz-option.correct { background:rgba(74,154,106,0.15); border:1px solid rgba(74,154,106,0.4); color:#70e090; }
+.quiz-option.wrong { background:rgba(154,74,74,0.15); border:1px solid rgba(154,74,74,0.4); color:#f09090; }
+.quiz-option.reveal { background:rgba(74,154,106,0.08); border:1px solid rgba(74,154,106,0.2); }
+.timer-ring { width:36px; height:36px; position:relative; }
+.timer-ring svg { transform:rotate(-90deg); }
+.timer-ring circle { transition:stroke-dashoffset 1s linear; }
+
+/* ===================== PAGE: SCORE ===================== */
+#page-score { background:var(--bg-0); text-align:center; padding:48px 24px 100px; align-items:center; justify-content:center; }
+.score-ring-wrap { position:relative; width:140px; height:140px; margin:0 auto 24px; }
+.score-pct { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:500; color:var(--silver-bright); }
+.score-grade { font-family:'DM Serif Display',serif; font-size:42px; color:var(--silver-bright); margin-bottom:8px; }
+.score-detail-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100%; margin:24px 0; text-align:left; }
+
+/* ===================== PAGE: PREMIUM ===================== */
+#page-premium { background:var(--bg-0); padding:0; }
+.premium-hero {
+  background:linear-gradient(180deg,#14101a 0%,var(--bg-0) 100%);
+  padding:48px 24px 32px; text-align:center;
+}
+.premium-crown { font-size:48px; margin-bottom:16px; }
+.premium-title {
+  font-family:'DM Serif Display',serif;
+  font-size:32px; color:var(--silver-bright); margin-bottom:8px;
+}
+.premium-title span { color:var(--gold); }
+.premium-sub { font-size:14px; color:var(--text-2); line-height:1.7; }
+.premium-features { padding:0 20px; margin-bottom:20px; }
+.feature-row {
+  display:flex; align-items:center; gap:12px;
+  padding:14px 0; border-bottom:1px solid var(--border);
+}
+.feature-row:last-child { border-bottom:none; }
+.feature-dot { width:6px; height:6px; border-radius:50%; background:var(--gold); flex-shrink:0; }
+.feature-text { font-size:14px; color:var(--text-1); }
+.payment-box {
+  background:var(--bg-card); border:1px solid rgba(200,168,108,0.2);
+  border-radius:var(--radius-md); padding:20px; margin:0 20px 20px;
+}
+.account-num {
+  font-family:'DM Mono',monospace;
+  font-size:22px; font-weight:600;
+  color:var(--gold); text-align:center; letter-spacing:2px;
+  margin:12px 0;
+}
+
+/* ===================== PAGE: UPLOAD ===================== */
+.upload-zone {
+  border:2px dashed var(--border-light); border-radius:var(--radius-md);
+  padding:40px 20px; text-align:center; cursor:pointer;
+  transition:all 0.2s;
+}
+.upload-zone:hover { border-color:var(--accent); }
+.upload-zone.dragover { border-color:var(--gold); background:rgba(200,168,108,0.04); }
+
+/* ===================== PAGE: PROFILE ===================== */
+.profile-avatar {
+  width:72px; height:72px; border-radius:50%;
+  background:linear-gradient(135deg,var(--bg-3),var(--bg-card));
+  border:2px solid var(--border-light);
+  display:flex; align-items:center; justify-content:center;
+  font-size:28px; font-weight:500; color:var(--silver-bright);
+  margin:0 auto 16px;
+}
+.badge-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+.badge-item {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:12px 8px;
+  text-align:center;
+}
+.badge-icon { font-size:24px; margin-bottom:6px; }
+.badge-name { font-size:10px; color:var(--text-2); }
+.badge-item.earned { border-color:rgba(200,168,108,0.3); }
+.badge-item.locked-b { opacity:0.4; }
+
+/* ===================== PAGE: ADMIN ===================== */
+.admin-tabs {
+  display:flex; gap:0; padding:0 20px 16px; overflow-x:auto;
+}
+.admin-tab {
+  padding:8px 16px; font-size:13px; border-radius:100px;
+  cursor:pointer; white-space:nowrap; border:none; background:transparent;
+  color:var(--text-2); transition:all 0.2s;
+}
+.admin-tab.active { background:var(--bg-3); color:var(--silver-bright); }
+.member-row {
+  display:flex; align-items:center; gap:12px;
+  padding:14px 0; border-bottom:1px solid var(--border);
+}
+.member-avatar {
+  width:36px; height:36px; border-radius:50%;
+  background:var(--bg-3); display:flex; align-items:center;
+  justify-content:center; font-size:13px; color:var(--text-2); flex-shrink:0;
+}
+.slip-card {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:var(--radius-md); padding:16px; margin-bottom:12px;
+}
+.slip-thumb {
+  width:100%; height:100px; background:var(--bg-3);
+  border-radius:var(--radius-sm); margin-bottom:12px;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--text-3); font-size:13px;
+}
+
+/* MODAL */
+.modal-overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,0.8); z-index:500;
+  align-items:flex-end; justify-content:center;
+  padding:20px 16px;
+}
+.modal-overlay.open { display:flex; animation:slideUp 0.3s ease; }
+@keyframes slideUp { from{opacity:0;transform:translateY(40px)} to{opacity:1;transform:none} }
+.modal {
+  background:var(--bg-1); border:1px solid var(--border-light);
+  border-radius:var(--radius-xl);
+  padding:24px; width:100%; max-width:420px;
+}
+.modal-title { font-size:18px; font-weight:500; margin-bottom:16px; text-align:center; }
+
+/* LEADERBOARD */
+.lb-row {
+  display:flex; align-items:center; gap:12px;
+  padding:12px 0; border-bottom:1px solid var(--border);
+}
+.lb-rank { width:24px; text-align:center; font-size:13px; font-weight:500; color:var(--text-3); flex-shrink:0; }
+.lb-rank.top { color:var(--gold); }
+.lb-score { margin-left:auto; font-size:13px; color:var(--silver); }
+
+/* SPEAK BUTTON */
+.speak-btn {
+  background:var(--bg-3); border:1px solid var(--border);
+  border-radius:50%; width:36px; height:36px;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; transition:all 0.2s; flex-shrink:0;
+  font-size:16px;
+}
+.speak-btn:hover { border-color:var(--accent); background:var(--bg-2); }
+
+/* ==================== ANIMATIONS ==================== */
+.slide-in { animation:slideIn 0.3s ease; }
+@keyframes slideIn { from{transform:translateX(30px);opacity:0} to{transform:none;opacity:1} }
+.pulse { animation:pulse 0.4s ease; }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+
+/* ===================== SCROLLBAR HIDDEN ===================== */
+* { scrollbar-width:none; }
+*::-webkit-scrollbar { display:none; }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- ======================== PAGE: SPLASH ======================== -->
+<div id="page-splash" class="page active">
+  <div class="splash-glow"></div>
+  <div class="splash-char">汉</div>
+  <div class="splash-logo">Hanzi<span>Master</span></div>
+  <div class="splash-tagline">เรียนภาษาจีน 500 คำถาม<br>ออกแบบสำหรับผู้เริ่มต้น ถึงระดับสูง</div>
+  <div class="splash-stats">
+    <div>
+      <div class="splash-stat-num">500</div>
+      <div class="splash-stat-label">คำถาม</div>
+    </div>
+    <div>
+      <div class="splash-stat-num">10</div>
+      <div class="splash-stat-label">เลเวล</div>
+    </div>
+    <div>
+      <div class="splash-stat-num">HSK</div>
+      <div class="splash-stat-label">มาตรฐาน</div>
+    </div>
+  </div>
+  <button class="btn btn-primary btn-lg btn-block" onclick="showPage('auth')" style="max-width:300px;margin:0 auto 16px;">เริ่มต้นเรียน</button>
+  <button class="btn btn-ghost" onclick="quickLogin()">เข้าสู่ระบบ</button>
+</div>
+
+<!-- ======================== PAGE: AUTH ======================== -->
+<div id="page-auth" class="page">
+  <div class="auth-header">
+    <div style="font-family:'DM Serif Display',serif;font-size:24px;color:var(--silver-bright);margin-bottom:6px;">ยินดีต้อนรับ</div>
+    <div style="font-size:13px;color:var(--text-2);">เรียนภาษาจีน วันละนิด ได้ผลยิ่งใหญ่</div>
+  </div>
+  <div class="scroll-area auth-body">
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">เข้าสู่ระบบ</button>
+      <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">สมัครสมาชิก</button>
+    </div>
+    <!-- LOGIN -->
+    <div id="auth-login">
+      <div class="input-group">
+        <div class="input-label">อีเมล</div>
+        <input class="input" type="email" id="login-email" placeholder="your@email.com">
+      </div>
+      <div class="input-group">
+        <div class="input-label">รหัสผ่าน</div>
+        <input class="input" type="password" id="login-pass" placeholder="••••••••">
+      </div>
+      <div style="text-align:right;margin-bottom:24px;">
+        <button class="btn btn-ghost btn-sm" onclick="showModal('modal-reset')">ลืมรหัสผ่าน?</button>
+      </div>
+      <button class="btn btn-primary btn-lg btn-block" onclick="doLogin()">เข้าสู่ระบบ</button>
+      <div style="text-align:center;margin-top:16px;font-size:12px;color:var(--text-3);">
+        ทดลองใช้: <span style="color:var(--accent);cursor:pointer;" onclick="fillDemo()">admin@demo.com / demo123</span>
+      </div>
+    </div>
+    <!-- REGISTER -->
+    <div id="auth-register" style="display:none;">
+      <div class="input-group">
+        <div class="input-label">ชื่อผู้ใช้</div>
+        <input class="input" type="text" id="reg-name" placeholder="ชื่อของคุณ">
+      </div>
+      <div class="input-group">
+        <div class="input-label">อีเมล</div>
+        <input class="input" type="email" id="reg-email" placeholder="your@email.com">
+      </div>
+      <div class="input-group">
+        <div class="input-label">รหัสผ่าน</div>
+        <input class="input" type="password" id="reg-pass" placeholder="อย่างน้อย 6 ตัวอักษร">
+      </div>
+      <button class="btn btn-primary btn-lg btn-block" onclick="doRegister()">สมัครสมาชิก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== PAGE: HOME ======================== -->
+<div id="page-home" class="page">
+  <div class="home-hero">
+    <div class="home-greeting">สวัสดี,</div>
+    <div class="home-name" id="home-username">ผู้เรียน</div>
+    <div class="streak-badge" id="streak-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      <span id="streak-text">3 วันต่อเนื่อง</span>
+    </div>
+  </div>
+  <div class="scroll-area home-content">
+    <!-- DAILY CHALLENGE -->
+    <div class="section-title">ความท้าทายวันนี้</div>
+    <div class="daily-challenge" onclick="startDailyChallenge()">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="font-size:13px;color:var(--text-2);">Daily Challenge</div>
+        <div class="badge badge-gold" id="daily-badge">ยังไม่ทำ</div>
+      </div>
+      <div style="font-family:'DM Serif Display',serif;font-size:22px;color:var(--silver-bright);margin-bottom:6px;" id="daily-char">今天</div>
+      <div style="font-size:13px;color:var(--text-2);">วันนี้ · 10 คำถาม · 500 แต้ม</div>
+    </div>
+    <!-- STATS -->
+    <div class="section-title" style="margin-top:20px;">ความคืบหน้า</div>
+    <div class="home-stats-row">
+      <div class="stat-card">
+        <div class="stat-card-num" id="stat-answered">0</div>
+        <div class="stat-card-label">คำถามที่ตอบ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-num" id="stat-accuracy">0%</div>
+        <div class="stat-card-label">ความแม่นยำ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-num" id="stat-score">0</div>
+        <div class="stat-card-label">แต้มรวม</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-num" id="stat-level">1</div>
+        <div class="stat-card-label">เลเวลปัจจุบัน</div>
+      </div>
+    </div>
+    <!-- CONTINUE -->
+    <div class="section-title" style="margin-top:20px;">เรียนต่อ</div>
+    <div class="card" style="cursor:pointer;" id="continue-card" onclick="navTo('levels')">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-size:15px;font-weight:500;color:var(--silver-bright);" id="continue-level-name">เลเวล 1: พินอินพื้นฐาน</div>
+          <div style="font-size:12px;color:var(--text-2);margin-top:4px;" id="continue-progress-text">0 / 50 คำถาม</div>
+        </div>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </div>
+      <div class="progress-track" style="margin-top:12px;">
+        <div class="progress-fill" id="continue-progress-bar" style="width:0%"></div>
+      </div>
+    </div>
+    <!-- LEADERBOARD PREVIEW -->
+    <div class="section-title" style="margin-top:20px;">อันดับสัปดาห์นี้</div>
+    <div class="card" style="padding:16px;">
+      <div id="lb-preview"></div>
+      <button class="btn btn-ghost btn-sm btn-block" style="margin-top:12px;" onclick="navTo('profile')">ดูทั้งหมด</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== PAGE: LEVELS ======================== -->
+<div id="page-levels" class="page">
+  <div class="levels-header">
+    <div style="font-family:'DM Serif Display',serif;font-size:26px;color:var(--silver-bright);margin-bottom:4px;">เลือกเลเวล</div>
+    <div style="font-size:13px;color:var(--text-2);">500 คำถาม แบ่งเป็น 10 ระดับ</div>
+  </div>
+  <div class="scroll-area levels-list" id="levels-list"></div>
+</div>
+
+<!-- ======================== PAGE: QUIZ ======================== -->
+<div id="page-quiz" class="page">
+  <div class="quiz-header">
+    <button class="btn btn-ghost btn-sm" onclick="exitQuiz()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m7-7l-7 7 7 7"/></svg>
+    </button>
+    <div class="progress-track" style="flex:1;">
+      <div class="progress-fill" id="quiz-progress-bar" style="width:0%"></div>
+    </div>
+    <div class="quiz-progress-text" id="quiz-progress-label">0 / 0</div>
+    <!-- TIMER -->
+    <div class="timer-ring" id="timer-display">
+      <svg width="36" height="36" viewBox="0 0 36 36">
+        <circle cx="18" cy="18" r="15" fill="none" stroke="var(--bg-3)" stroke-width="3"/>
+        <circle id="timer-circle" cx="18" cy="18" r="15" fill="none" stroke="var(--accent)" stroke-width="3"
+          stroke-dasharray="94.2" stroke-dashoffset="0"/>
+      </svg>
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:var(--silver);" id="timer-text">30</div>
+    </div>
+  </div>
+  <div class="scroll-area quiz-body">
+    <div class="quiz-card">
+      <div style="display:flex;justify-content:center;margin-bottom:8px;">
+        <div class="badge badge-silver" id="quiz-level-badge">เลเวล 1</div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:8px;">
+        <div class="quiz-char zh" id="quiz-char">你好</div>
+        <button class="speak-btn" onclick="speakChinese()" id="speak-btn" title="ฟังเสียง">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg>
+        </button>
+      </div>
+      <div class="quiz-pinyin" id="quiz-pinyin">nǐ hǎo</div>
+      <div class="quiz-hint" id="quiz-hint">เลือกคำแปลที่ถูกต้อง</div>
+    </div>
+    <div class="quiz-options" id="quiz-options"></div>
+  </div>
+</div>
+
+<!-- ======================== PAGE: SCORE ======================== -->
+<div id="page-score" class="page">
+  <div style="text-align:center;width:100%;">
+    <div style="font-size:13px;color:var(--text-2);margin-bottom:20px;">ผลการทดสอบ</div>
+    <div class="score-ring-wrap">
+      <svg width="140" height="140" viewBox="0 0 140 140">
+        <circle cx="70" cy="70" r="60" fill="none" stroke="var(--bg-3)" stroke-width="8"/>
+        <circle id="score-ring" cx="70" cy="70" r="60" fill="none" stroke="var(--accent)" stroke-width="8"
+          stroke-dasharray="376.99" stroke-dashoffset="376.99"
+          transform="rotate(-90 70 70)" style="transition:stroke-dashoffset 1.5s ease;"/>
+      </svg>
+      <div class="score-pct" id="score-pct">0%</div>
+    </div>
+    <div class="score-grade" id="score-grade">-</div>
+    <div style="font-size:13px;color:var(--text-2);" id="score-msg"></div>
+    <div class="score-detail-row">
+      <div class="stat-card"><div class="stat-card-num" id="sc-correct">0</div><div class="stat-card-label">ตอบถูก</div></div>
+      <div class="stat-card"><div class="stat-card-num" id="sc-wrong">0</div><div class="stat-card-label">ตอบผิด</div></div>
+      <div class="stat-card"><div class="stat-card-num" id="sc-time">0s</div><div class="stat-card-label">เวลาเฉลี่ย</div></div>
+      <div class="stat-card"><div class="stat-card-num" id="sc-points">0</div><div class="stat-card-label">แต้ม</div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;width:100%;max-width:300px;margin:0 auto;">
+      <button class="btn btn-primary btn-lg btn-block" id="score-next-btn" onclick="handleScoreNext()">เลเวลถัดไป</button>
+      <button class="btn btn-ghost btn-block" onclick="replayLevel()">เล่นซ้ำ</button>
+      <button class="btn btn-ghost btn-block" onclick="navTo('levels')">กลับเมนู</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== PAGE: PREMIUM ======================== -->
+<div id="page-premium" class="page">
+  <div class="topbar">
+    <button class="btn btn-ghost btn-sm" onclick="navTo('levels')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m7-7l-7 7 7 7"/></svg>
+    </button>
+    <div class="topbar-logo">ปลดล็อก<span>Premium</span></div>
+    <div style="width:60px;"></div>
+  </div>
+  <div class="scroll-area" style="padding-bottom:100px;">
+    <div class="premium-hero">
+      <div style="font-size:48px;margin-bottom:16px;">★</div>
+      <div class="premium-title">ปลดล็อก<span>ทั้งหมด</span></div>
+      <div class="premium-sub">เรียนได้ไม่จำกัด ครบทุกเลเวล<br>ปลดล็อกบทเรียนขั้นสูงเพื่อเรียนต่อ</div>
+    </div>
+    <div class="premium-features">
+      <div class="feature-row"><div class="feature-dot"></div><div class="feature-text">เข้าถึงทุกเลเวล 1-10 ไม่จำกัด</div></div>
+      <div class="feature-row"><div class="feature-dot"></div><div class="feature-text">คำถาม 500 ข้อครบ ทุกระดับ HSK</div></div>
+      <div class="feature-row"><div class="feature-dot"></div><div class="feature-text">เสียงอ่านภาษาจีนทุกคำ</div></div>
+      <div class="feature-row"><div class="feature-dot"></div><div class="feature-text">สถิติและ Analytics รายละเอียด</div></div>
+      <div class="feature-row"><div class="feature-dot"></div><div class="feature-text">Daily Challenge ไม่จำกัด</div></div>
+      <div class="feature-row"><div class="feature-dot"></div><div class="feature-text">Badge สุดพิเศษสำหรับสมาชิก Premium</div></div>
+    </div>
+    <div class="payment-box">
+      <div style="font-size:12px;color:var(--text-3);text-align:center;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;">โอนเงินมาที่บัญชี</div>
+      <div class="account-num">180-8-76475-6</div>
+      <div style="font-size:13px;color:var(--text-2);text-align:center;margin-bottom:16px;">ธนาคารไทยพาณิชย์ (SCB)</div>
+      <div style="font-size:13px;color:var(--text-3);text-align:center;margin-bottom:16px;">ราคาพิเศษ ตลอดชีพ</div>
+      <button class="btn btn-gold btn-lg btn-block" onclick="showPage('upload')">แจ้งชำระเงิน</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== PAGE: UPLOAD ======================== -->
+<div id="page-upload" class="page">
+  <div class="topbar">
+    <button class="btn btn-ghost btn-sm" onclick="navTo('levels')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m7-7l-7 7 7 7"/></svg>
+    </button>
+    <div class="topbar-logo">อัปโหลด<span>สลิป</span></div>
+    <div style="width:60px;"></div>
+  </div>
+  <div class="scroll-area" style="padding:24px 20px 100px;">
+    <div style="font-size:13px;color:var(--text-2);margin-bottom:24px;line-height:1.7;">
+      อัปโหลดสลิปการโอนเงิน แอดมินจะตรวจสอบและปลดล็อกภายใน 24 ชั่วโมง
+    </div>
+    <div class="upload-zone" id="upload-zone" onclick="document.getElementById('slip-file').click()">
+      <input type="file" id="slip-file" accept="image/*" style="display:none;" onchange="handleFileSelect(event)">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.5" style="margin:0 auto 12px;display:block;"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+      <div style="font-size:14px;color:var(--text-2);" id="upload-label">แตะเพื่อเลือกไฟล์</div>
+      <div style="font-size:11px;color:var(--text-3);margin-top:4px;">JPG, PNG ขนาดไม่เกิน 5MB</div>
+    </div>
+    <div id="slip-preview" style="display:none;margin-top:16px;">
+      <img id="slip-img" style="width:100%;border-radius:var(--radius-md);max-height:200px;object-fit:contain;background:var(--bg-2);"/>
+    </div>
+    <div class="input-group" style="margin-top:20px;">
+      <div class="input-label">หมายเหตุ (ไม่บังคับ)</div>
+      <input class="input" type="text" id="slip-note" placeholder="เช่น โอนวันที่ 15/12/67">
+    </div>
+    <button class="btn btn-gold btn-lg btn-block" style="margin-top:8px;" onclick="submitSlip()">ส่งสลิป</button>
+  </div>
+</div>
+
+<!-- ======================== PAGE: PROFILE ======================== -->
+<div id="page-profile" class="page">
+  <div class="topbar">
+    <div class="topbar-logo">Hanzi<span>Master</span></div>
+    <button class="btn btn-ghost btn-sm" onclick="doLogout()">ออกจากระบบ</button>
+  </div>
+  <div class="scroll-area" style="padding:24px 20px 100px;">
+    <div style="text-align:center;margin-bottom:28px;">
+      <div class="profile-avatar" id="profile-avatar">?</div>
+      <div style="font-size:18px;font-weight:500;color:var(--silver-bright);" id="profile-name">ผู้เรียน</div>
+      <div style="font-size:12px;color:var(--text-2);margin-top:4px;" id="profile-email">-</div>
+      <div class="badge badge-silver" style="margin-top:8px;" id="profile-plan-badge">Free</div>
+    </div>
+    <div class="section-title">สถิติรวม</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;">
+      <div class="stat-card"><div class="stat-card-num" id="p-stat-answered">0</div><div class="stat-card-label">คำถามที่ตอบ</div></div>
+      <div class="stat-card"><div class="stat-card-num" id="p-stat-acc">0%</div><div class="stat-card-label">ความแม่นยำ</div></div>
+      <div class="stat-card"><div class="stat-card-num" id="p-stat-streak">0</div><div class="stat-card-label">Streak</div></div>
+      <div class="stat-card"><div class="stat-card-num" id="p-stat-pts">0</div><div class="stat-card-label">แต้มรวม</div></div>
+    </div>
+    <div class="section-title">Badge ที่ได้รับ</div>
+    <div class="badge-grid" id="badge-grid"></div>
+    <div class="section-title" style="margin-top:20px;">อันดับ</div>
+    <div class="card" id="lb-full" style="padding:16px;"></div>
+  </div>
+</div>
+
+<!-- ======================== PAGE: ADMIN ======================== -->
+<div id="page-admin" class="page">
+  <div class="topbar">
+    <div class="topbar-logo">Admin<span>Panel</span></div>
+    <button class="btn btn-ghost btn-sm" onclick="navTo('home')">กลับ</button>
+  </div>
+  <div class="admin-tabs">
+    <button class="admin-tab active" onclick="adminTab('members')">สมาชิก</button>
+    <button class="admin-tab" onclick="adminTab('slips')">สลิป</button>
+    <button class="admin-tab" onclick="adminTab('questions')">คำถาม</button>
+    <button class="admin-tab" onclick="adminTab('stats')">สถิติ</button>
+  </div>
+  <div class="scroll-area" style="padding:0 20px 100px;" id="admin-content"></div>
+</div>
+
+<!-- ======================== BOTTOM NAV ======================== -->
+<div class="bottom-nav" id="bottom-nav" style="display:none;">
+  <button class="nav-item active" id="nav-home" onclick="navTo('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    หน้าหลัก
+  </button>
+  <button class="nav-item" id="nav-levels" onclick="navTo('levels')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+    เรียน
+  </button>
+  <button class="nav-item" id="nav-profile" onclick="navTo('profile')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    โปรไฟล์
+  </button>
+</div>
+
+<!-- ======================== MODALS ======================== -->
+<div class="modal-overlay" id="modal-reset">
+  <div class="modal">
+    <div class="modal-title">รีเซ็ตรหัสผ่าน</div>
+    <div class="input-group">
+      <div class="input-label">อีเมล</div>
+      <input class="input" type="email" id="reset-email" placeholder="your@email.com">
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-ghost" style="flex:1;" onclick="hideModal('modal-reset')">ยกเลิก</button>
+      <button class="btn btn-primary" style="flex:2;" onclick="doReset()">ส่งลิงก์รีเซ็ต</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-unlock">
+  <div class="modal" style="text-align:center;">
+    <div style="font-size:36px;margin-bottom:16px;">★</div>
+    <div class="modal-title">ปลดล็อกบทเรียนขั้นสูง<br>เพื่อเรียนต่อ</div>
+    <div style="font-size:13px;color:var(--text-2);margin-bottom:20px;line-height:1.7;">
+      เลเวลนี้สำหรับสมาชิก Premium เท่านั้น<br>ปลดล็อกครั้งเดียว เรียนได้ตลอดชีพ
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button class="btn btn-gold btn-lg btn-block" onclick="hideModal('modal-unlock');showPage('premium')">ดูรายละเอียด Premium</button>
+      <button class="btn btn-ghost btn-block" onclick="hideModal('modal-unlock')">ไว้ทีหลัง</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-answer">
+  <div class="modal" style="text-align:center;">
+    <div id="answer-icon" style="font-size:40px;margin-bottom:12px;"></div>
+    <div id="answer-result" style="font-size:18px;font-weight:500;margin-bottom:8px;"></div>
+    <div id="answer-zh" class="zh" style="font-size:36px;margin-bottom:4px;"></div>
+    <div id="answer-pinyin" style="font-size:14px;color:var(--accent-bright);margin-bottom:4px;"></div>
+    <div id="answer-th" style="font-size:15px;color:var(--text-2);margin-bottom:20px;"></div>
+    <button class="btn btn-primary btn-lg btn-block" onclick="nextQuestion()">ถัดไป</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-q">
+  <div class="modal">
+    <div class="modal-title">เพิ่ม / แก้ไขคำถาม</div>
+    <div class="input-group">
+      <div class="input-label">ตัวอักษรจีน</div>
+      <input class="input zh" type="text" id="q-char" placeholder="你好">
+    </div>
+    <div class="input-group">
+      <div class="input-label">Pinyin</div>
+      <input class="input" type="text" id="q-pinyin" placeholder="nǐ hǎo">
+    </div>
+    <div class="input-group">
+      <div class="input-label">คำแปลภาษาไทย</div>
+      <input class="input" type="text" id="q-thai" placeholder="สวัสดี">
+    </div>
+    <div class="input-group">
+      <div class="input-label">เลเวล (1-10)</div>
+      <input class="input" type="number" id="q-level" min="1" max="10" value="1">
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-ghost" style="flex:1;" onclick="hideModal('modal-add-q')">ยกเลิก</button>
+      <button class="btn btn-primary" style="flex:2;" onclick="saveQuestion()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA STORE (localStorage-based)
+// ============================================================
+const DB = {
+  get(k,def=null){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def}catch{return def}},
+  set(k,v){localStorage.setItem(k,JSON.stringify(v))}
+};
+
+// ============================================================
+// QUESTION BANK: 500 questions across 10 levels
+// ============================================================
+const QUESTION_BANK = (()=>{
+  const data = [
+    // LEVEL 1: Greetings & Basic
+    ["你好","nǐ hǎo","สวัสดี",1],["再见","zài jiàn","ลาก่อน",1],["谢谢","xiè xiè","ขอบคุณ",1],
+    ["对不起","duì bu qǐ","ขอโทษ",1],["没关系","méi guān xi","ไม่เป็นไร",1],["请","qǐng","กรุณา/โปรด",1],
+    ["是","shì","ใช่/เป็น",1],["不是","bú shì","ไม่ใช่",1],["好","hǎo","ดี",1],
+    ["不好","bù hǎo","ไม่ดี",1],["我","wǒ","ฉัน",1],["你","nǐ","คุณ",1],
+    ["他","tā","เขา(ชาย)",1],["她","tā","เขา(หญิง)",1],["我们","wǒ men","พวกเรา",1],
+    ["你们","nǐ men","พวกคุณ",1],["他们","tā men","พวกเขา",1],["早上好","zǎo shang hǎo","อรุณสวัสดิ์",1],
+    ["晚上好","wǎn shang hǎo","สวัสดีตอนเย็น",1],["晚安","wǎn ān","ราตรีสวัสดิ์",1],
+    ["你好吗","nǐ hǎo ma","สบายดีไหม",1],["我很好","wǒ hěn hǎo","ฉันสบายดี",1],
+    ["你叫什么名字","nǐ jiào shén me míng zi","คุณชื่ออะไร",1],["我叫","wǒ jiào","ฉันชื่อ",1],
+    ["很高兴认识你","hěn gāo xìng rèn shi nǐ","ยินดีที่รู้จัก",1],["明白","míng bai","เข้าใจ",1],
+    ["不明白","bù míng bai","ไม่เข้าใจ",1],["可以","kě yǐ","ได้/ได้รับอนุญาต",1],
+    ["不可以","bù kě yǐ","ไม่ได้",1],["好的","hǎo de","ตกลง/โอเค",1],
+    ["知道","zhī dào","รู้",1],["不知道","bù zhī dào","ไม่รู้",1],
+    ["有","yǒu","มี",1],["没有","méi yǒu","ไม่มี",1],
+    ["对","duì","ถูกต้อง",1],["不对","bú duì","ไม่ถูก",1],
+    ["来","lái","มา",1],["去","qù","ไป",1],["在","zài","อยู่",1],
+    ["我是泰国人","wǒ shì Tài guó rén","ฉันเป็นคนไทย",1],
+    ["你是哪里人","nǐ shì nǎ lǐ rén","คุณมาจากไหน",1],
+    ["中国","Zhōng guó","ประเทศจีน",1],["泰国","Tài guó","ประเทศไทย",1],
+    ["英国","Yīng guó","ประเทศอังกฤษ",1],["美国","Měi guó","ประเทศอเมริกา",1],
+    ["日本","Rì běn","ประเทศญี่ปุ่น",1],["韩国","Hán guó","ประเทศเกาหลี",1],
+    ["请问","qǐng wèn","ขอถามหน่อย",1],["帮助","bāng zhù","ช่วยเหลือ",1],
+    ["帮我","bāng wǒ","ช่วยฉัน",1],
+
+    // LEVEL 2: Numbers & Time
+    ["一","yī","หนึ่ง",2],["二","èr","สอง",2],["三","sān","สาม",2],
+    ["四","sì","สี่",2],["五","wǔ","ห้า",2],["六","liù","หก",2],
+    ["七","qī","เจ็ด",2],["八","bā","แปด",2],["九","jiǔ","เก้า",2],
+    ["十","shí","สิบ",2],["百","bǎi","ร้อย",2],["千","qiān","พัน",2],
+    ["万","wàn","หมื่น",2],["今天","jīn tiān","วันนี้",2],["明天","míng tiān","พรุ่งนี้",2],
+    ["昨天","zuó tiān","เมื่อวาน",2],["现在","xiàn zài","ตอนนี้",2],["时间","shí jiān","เวลา",2],
+    ["几点","jǐ diǎn","กี่โมง",2],["上午","shàng wǔ","เช้า/ก่อนเที่ยง",2],
+    ["下午","xià wǔ","บ่าย/หลังเที่ยง",2],["中午","zhōng wǔ","เที่ยงวัน",2],
+    ["早上","zǎo shang","ตอนเช้า",2],["晚上","wǎn shang","ตอนเย็น/กลางคืน",2],
+    ["星期一","xīng qī yī","วันจันทร์",2],["星期二","xīng qī èr","วันอังคาร",2],
+    ["星期三","xīng qī sān","วันพุธ",2],["星期四","xīng qī sì","วันพฤหัสบดี",2],
+    ["星期五","xīng qī wǔ","วันศุกร์",2],["星期六","xīng qī liù","วันเสาร์",2],
+    ["星期日","xīng qī rì","วันอาทิตย์",2],["月","yuè","เดือน",2],
+    ["年","nián","ปี",2],["周","zhōu","สัปดาห์",2],
+    ["小时","xiǎo shí","ชั่วโมง",2],["分钟","fēn zhōng","นาที",2],
+    ["多少","duō shǎo","เท่าไหร่/กี่",2],["这个","zhè ge","อันนี้",2],
+    ["那个","nà ge","อันนั้น",2],["多少钱","duō shǎo qián","ราคาเท่าไหร่",2],
+    ["贵","guì","แพง",2],["便宜","pián yí","ถูก",2],
+    ["钱","qián","เงิน",2],["买","mǎi","ซื้อ",2],
+    ["卖","mài","ขาย",2],["一共","yī gòng","รวมทั้งหมด",2],
+    ["找钱","zhǎo qián","ทอนเงิน",2],["收据","shōu jù","ใบเสร็จ",2],
+    ["打折","dǎ zhé","ลดราคา",2],["免费","miǎn fèi","ฟรี",2],
+
+    // LEVEL 3: Food & Restaurant
+    ["吃","chī","กิน",3],["喝","hē","ดื่ม",3],["饭","fàn","ข้าว/อาหาร",3],
+    ["水","shuǐ","น้ำ",3],["茶","chá","ชา",3],["咖啡","kā fēi","กาแฟ",3],
+    ["米饭","mǐ fàn","ข้าวสวย",3],["面条","miàn tiáo","เส้นก๋วยเตี๋ยว",3],
+    ["饺子","jiǎo zi","เกี๊ยว",3],["包子","bāo zi","ซาลาเปา",3],
+    ["肉","ròu","เนื้อ",3],["鸡肉","jī ròu","เนื้อไก่",3],
+    ["猪肉","zhū ròu","เนื้อหมู",3],["牛肉","niú ròu","เนื้อวัว",3],
+    ["鱼","yú","ปลา",3],["蔬菜","shū cài","ผัก",3],
+    ["水果","shuǐ guǒ","ผลไม้",3],["苹果","píng guǒ","แอปเปิล",3],
+    ["香蕉","xiāng jiāo","กล้วย",3],["橙子","chéng zi","ส้ม",3],
+    ["好吃","hǎo chī","อร่อย",3],["不好吃","bù hǎo chī","ไม่อร่อย",3],
+    ["餐厅","cān tīng","ภัตตาคาร",3],["菜单","cài dān","เมนู",3],
+    ["服务员","fú wù yuán","พนักงานเสิร์ฟ",3],["点菜","diǎn cài","สั่งอาหาร",3],
+    ["买单","mǎi dān","เก็บเงิน",3],["辣","là","เผ็ด",3],
+    ["甜","tián","หวาน",3],["咸","xián","เค็ม",3],
+    ["酸","suān","เปรี้ยว",3],["苦","kǔ","ขม",3],
+    ["饿","è","หิว",3],["渴","kě","กระหายน้ำ",3],
+    ["饱","bǎo","อิ่ม",3],["再来一杯","zài lái yī bēi","ขออีกแก้ว",3],
+    ["没有辣椒","méi yǒu là jiāo","ไม่ใส่พริก",3],["素食","sù shí","มังสวิรัติ",3],
+    ["冰的","bīng de","เย็น",3],["热的","rè de","ร้อน",3],
+    ["外卖","wài mài","สั่งอาหารกลับบ้าน",3],["打包","dǎ bāo","ห่อกลับบ้าน",3],
+    ["预订","yù dìng","จอง",3],["几个人","jǐ ge rén","กี่คน",3],
+    ["有位置吗","yǒu wèi zhi ma","มีที่นั่งไหม",3],["等一下","děng yī xià","รอแป๊บนึง",3],
+    ["面包","miàn bāo","ขนมปัง",3],["蛋糕","dàn gāo","เค้ก",3],
+    ["冰淇淋","bīng qí lín","ไอศกรีม",3],["饮料","yǐn liào","เครื่องดื่ม",3],
+
+    // LEVEL 4: Transportation & Direction
+    ["去哪里","qù nǎ lǐ","ไปที่ไหน",4],["怎么走","zěn me zǒu","ไปทางไหน",4],
+    ["左边","zuǒ biān","ทางซ้าย",4],["右边","yòu biān","ทางขวา",4],
+    ["前面","qián miàn","ข้างหน้า",4],["后面","hòu miàn","ข้างหลัง",4],
+    ["上面","shàng miàn","ข้างบน",4],["下面","xià miàn","ข้างล่าง",4],
+    ["旁边","páng biān","ข้างๆ",4],["对面","duì miàn","ตรงข้าม",4],
+    ["远","yuǎn","ไกล",4],["近","jìn","ใกล้",4],
+    ["公交车","gōng jiāo chē","รถเมล์",4],["地铁","dì tiě","รถไฟใต้ดิน",4],
+    ["出租车","chū zū chē","แท็กซี่",4],["飞机","fēi jī","เครื่องบิน",4],
+    ["火车","huǒ chē","รถไฟ",4],["船","chuán","เรือ",4],
+    ["汽车","qì chē","รถยนต์",4],["自行车","zì xíng chē","จักรยาน",4],
+    ["步行","bù xíng","เดิน",4],["机场","jī chǎng","สนามบิน",4],
+    ["火车站","huǒ chē zhàn","สถานีรถไฟ",4],["地铁站","dì tiě zhàn","สถานีรถไฟใต้ดิน",4],
+    ["公交站","gōng jiāo zhàn","ป้ายรถเมล์",4],["酒店","jiǔ diàn","โรงแรม",4],
+    ["医院","yī yuàn","โรงพยาบาล",4],["学校","xué xiào","โรงเรียน",4],
+    ["银行","yín háng","ธนาคาร",4],["超市","chāo shì","ซูเปอร์มาร์เก็ต",4],
+    ["公园","gōng yuán","สวนสาธารณะ",4],["博物馆","bó wù guǎn","พิพิธภัณฑ์",4],
+    ["图书馆","tú shū guǎn","ห้องสมุด",4],["药店","yào diàn","ร้านขายยา",4],
+    ["加油站","jiā yóu zhàn","ปั๊มน้ำมัน",4],["停车场","tíng chē chǎng","ที่จอดรถ",4],
+    ["十字路口","shí zì lù kǒu","สี่แยก",4],["红绿灯","hóng lǜ dēng","ไฟจราจร",4],
+    ["斑马线","bān mǎ xiàn","ทางม้าลาย",4],["一直走","yī zhí zǒu","เดินตรงไป",4],
+    ["转弯","zhuǎn wān","เลี้ยว",4],["到了","dào le","ถึงแล้ว",4],
+    ["多远","duō yuǎn","ไกลแค่ไหน",4],["多久","duō jiǔ","นานแค่ไหน",4],
+    ["走路","zǒu lù","เดินเท้า",4],["迷路了","mí lù le","หลงทาง",4],
+    ["地图","dì tú","แผนที่",4],["导航","dǎo háng","นำทาง",4],
+
+    // LEVEL 5: Shopping & Services
+    ["商店","shāng diàn","ร้านค้า",5],["超级市场","chāo jí shì chǎng","ซูเปอร์มาร์เก็ต",5],
+    ["购物中心","gòu wù zhōng xīn","ศูนย์การค้า",5],["试衣间","shì yī jiān","ห้องลองเสื้อ",5],
+    ["衣服","yī fu","เสื้อผ้า",5],["裤子","kù zi","กางเกง",5],
+    ["裙子","qún zi","กระโปรง",5],["鞋子","xié zi","รองเท้า",5],
+    ["包","bāo","กระเป๋า",5],["帽子","mào zi","หมวก",5],
+    ["大号","dà hào","ไซส์ใหญ่",5],["中号","zhōng hào","ไซส์กลาง",5],
+    ["小号","xiǎo hào","ไซส์เล็ก",5],["颜色","yán sè","สี",5],
+    ["红色","hóng sè","สีแดง",5],["蓝色","lán sè","สีน้ำเงิน",5],
+    ["绿色","lǜ sè","สีเขียว",5],["黄色","huáng sè","สีเหลือง",5],
+    ["白色","bái sè","สีขาว",5],["黑色","hēi sè","สีดำ",5],
+    ["有没有","yǒu méi yǒu","มีหรือเปล่า",5],["换","huàn","แลกเปลี่ยน/เปลี่ยน",5],
+    ["退货","tuì huò","คืนสินค้า",5],["收据","shōu jù","ใบเสร็จ",5],
+    ["信用卡","xìn yòng kǎ","บัตรเครดิต",5],["现金","xiàn jīn","เงินสด",5],
+    ["手机支付","shǒu jī zhī fù","จ่ายด้วยมือถือ",5],["发票","fā piào","ใบกำกับภาษี",5],
+    ["营业时间","yíng yè shí jiān","เวลาทำการ",5],["关门","guān mén","ปิดร้าน",5],
+    ["开门","kāi mén","เปิดร้าน",5],["新品","xīn pǐn","สินค้าใหม่",5],
+    ["卖完了","mài wán le","ขายหมดแล้ว",5],["补货","bǔ huò","เติมสินค้า",5],
+    ["礼品","lǐ pǐn","ของขวัญ",5],["包装","bāo zhuāng","บรรจุภัณฑ์",5],
+    ["质量","zhì liàng","คุณภาพ",5],["品牌","pǐn pái","แบรนด์",5],
+    ["仿冒品","fǎng mào pǐn","ของเลียนแบบ",5],["正品","zhèng pǐn","ของแท้",5],
+    ["网购","wǎng gòu","ซื้อออนไลน์",5],["快递","kuài dì","พัสดุด่วน",5],
+    ["送货","sòng huò","ส่งของ",5],["到货","dào huò","ของมาถึง",5],
+    ["优惠券","yōu huì quàn","คูปองส่วนลด",5],["会员","huì yuán","สมาชิก",5],
+    ["积分","jī fēn","แต้ม/คะแนนสะสม",5],["售后服务","shòu hòu fú wù","บริการหลังการขาย",5],
+
+    // LEVEL 6: Health & Body
+    ["身体","shēn tǐ","ร่างกาย",6],["头","tóu","หัว",6],
+    ["眼睛","yǎn jing","ตา",6],["耳朵","ěr duo","หู",6],
+    ["鼻子","bí zi","จมูก",6],["嘴","zuǐ","ปาก",6],
+    ["手","shǒu","มือ",6],["脚","jiǎo","เท้า",6],
+    ["心","xīn","หัวใจ",6],["肚子","dù zi","ท้อง",6],
+    ["医生","yī shēng","แพทย์",6],["护士","hù shi","พยาบาล",6],
+    ["病","bìng","ป่วย",6],["发烧","fā shāo","มีไข้",6],
+    ["头疼","tóu téng","ปวดหัว",6],["肚子疼","dù zi téng","ปวดท้อง",6],
+    ["感冒","gǎn mào","เป็นหวัด",6],["咳嗽","ké sou","ไอ",6],
+    ["过敏","guò mǐn","แพ้",6],["药","yào","ยา",6],
+    ["手术","shǒu shù","ผ่าตัด",6],["急救","jí jiù","ปฐมพยาบาล",6],
+    ["救护车","jiù hù chē","รถพยาบาล",6],["血型","xuè xíng","กรุ๊ปเลือด",6],
+    ["保险","bǎo xiǎn","ประกัน",6],["健康","jiàn kāng","สุขภาพ",6],
+    ["运动","yùn dòng","ออกกำลังกาย",6],["睡觉","shuì jiào","นอนหลับ",6],
+    ["休息","xiū xi","พักผ่อน",6],["体温","tǐ wēn","อุณหภูมิร่างกาย",6],
+    ["血压","xuè yā","ความดันโลหิต",6],["怀孕","huái yùn","ตั้งครรภ์",6],
+    ["婴儿","yīng ér","ทารก",6],["老人","lǎo rén","ผู้สูงอายุ",6],
+    ["残疾","cán jí","พิการ",6],["视力","shì lì","สายตา",6],
+    ["牙齿","yá chǐ","ฟัน",6],["牙医","yá yī","ทันตแพทย์",6],
+    ["眼镜","yǎn jìng","แว่นตา",6],["隐形眼镜","yǐn xíng yǎn jìng","คอนแทคเลนส์",6],
+    ["处方","chǔ fāng","ใบสั่งยา",6],["挂号","guà hào","ลงทะเบียนรักษา",6],
+    ["预约","yù yuē","นัดหมาย",6],["急诊","jí zhěn","ห้องฉุกเฉิน",6],
+    ["输液","shū yè","น้ำเกลือ",6],["打针","dǎ zhēn","ฉีดยา",6],
+    ["体检","tǐ jiǎn","ตรวจสุขภาพ",6],["化验","huà yàn","การตรวจทางห้องปฏิบัติการ",6],
+
+    // LEVEL 7: Work & Education  
+    ["工作","gōng zuò","งาน",7],["公司","gōng sī","บริษัท",7],
+    ["老板","lǎo bǎn","เจ้านาย",7],["员工","yuán gōng","พนักงาน",7],
+    ["工资","gōng zī","เงินเดือน",7],["合同","hé tong","สัญญา",7],
+    ["会议","huì yì","การประชุม",7],["报告","bào gào","รายงาน",7],
+    ["项目","xiàng mù","โปรเจกต์",7],["计划","jì huà","แผน",7],
+    ["学习","xué xí","เรียนรู้",7],["学生","xué sheng","นักเรียน",7],
+    ["老师","lǎo shī","ครู/อาจารย์",7],["教授","jiào shòu","ศาสตราจารย์",7],
+    ["课本","kè běn","หนังสือเรียน",7],["作业","zuò yè","การบ้าน",7],
+    ["考试","kǎo shì","สอบ",7],["成绩","chéng jì","ผลการเรียน",7],
+    ["大学","dà xué","มหาวิทยาลัย",7],["专业","zhuān yè","สาขาวิชา",7],
+    ["毕业","bì yè","จบการศึกษา",7],["奖学金","jiǎng xué jīn","ทุนการศึกษา",7],
+    ["简历","jiǎn lì","เรซูเม่",7],["面试","miàn shì","สัมภาษณ์งาน",7],
+    ["求职","qiú zhí","หางาน",7],["职位","zhí wèi","ตำแหน่งงาน",7],
+    ["升职","shēng zhí","เลื่อนตำแหน่ง",7],["加班","jiā bān","ทำงานล่วงเวลา",7],
+    ["出差","chū chāi","ไปทำงานต่างจังหวัด",7],["假期","jià qī","วันหยุด",7],
+    ["离职","lí zhí","ลาออก",7],["退休","tuì xiū","เกษียณ",7],
+    ["商业","shāng yè","ธุรกิจ",7],["贸易","mào yì","การค้า",7],
+    ["市场","shì chǎng","ตลาด",7],["客户","kè hù","ลูกค้า",7],
+    ["合作","hé zuò","ร่วมมือ",7],["竞争","jìng zhēng","การแข่งขัน",7],
+    ["利润","lì rùn","กำไร",7],["损失","sǔn shī","ขาดทุน",7],
+    ["投资","tóu zī","ลงทุน",7],["股票","gǔ piào","หุ้น",7],
+    ["预算","yù suàn","งบประมาณ",7],["成本","chéng běn","ต้นทุน",7],
+    ["税","shuì","ภาษี",7],["账单","zhàng dān","ใบแจ้งหนี้",7],
+    ["合同","hé tong","สัญญา",7],["法律","fǎ lǜ","กฎหมาย",7],
+
+    // LEVEL 8: Technology & Modern Life
+    ["手机","shǒu jī","มือถือ",8],["电脑","diàn nǎo","คอมพิวเตอร์",8],
+    ["网络","wǎng luò","อินเทอร์เน็ต",8],["软件","ruǎn jiàn","ซอฟต์แวร์",8],
+    ["应用程序","yìng yòng chéng xù","แอปพลิเคชัน",8],["下载","xià zài","ดาวน์โหลด",8],
+    ["上传","shàng chuán","อัปโหลด",8],["密码","mì mǎ","รหัสผ่าน",8],
+    ["账号","zhàng hào","บัญชีผู้ใช้",8],["注册","zhù cè","สมัครสมาชิก",8],
+    ["登录","dēng lù","เข้าสู่ระบบ",8],["搜索","sōu suǒ","ค้นหา",8],
+    ["人工智能","rén gōng zhì néng","ปัญญาประดิษฐ์",8],["大数据","dà shù jù","บิ๊กดาต้า",8],
+    ["云计算","yún jì suàn","คลาวด์คอมพิวติ้ง",8],["区块链","qū kuài liàn","บล็อกเชน",8],
+    ["社交媒体","shè jiāo méi tǐ","โซเชียลมีเดีย",8],["视频","shì pín","วิดีโอ",8],
+    ["直播","zhí bō","ไลฟ์สด",8],["电子商务","diàn zǐ shāng wù","อีคอมเมิร์ซ",8],
+    ["数字货币","shù zì huò bì","สกุลเงินดิจิทัล",8],["虚拟现实","xū nǐ xiàn shí","VR/ความเป็นจริงเสมือน",8],
+    ["自动驾驶","zì dòng jià shǐ","รถยนต์ไร้คนขับ",8],["机器人","jī qì rén","หุ่นยนต์",8],
+    ["编程","biān chéng","การเขียนโปรแกรม",8],["网站","wǎng zhàn","เว็บไซต์",8],
+    ["电子邮件","diàn zǐ yóu jiàn","อีเมล",8],["数据","shù jù","ข้อมูล",8],
+    ["安全","ān quán","ความปลอดภัย",8],["隐私","yǐn sī","ความเป็นส่วนตัว",8],
+    ["病毒","bìng dú","ไวรัส",8],["黑客","hēi kè","แฮกเกอร์",8],
+    ["更新","gēng xīn","อัปเดต",8],["备份","bèi fèn","สำรองข้อมูล",8],
+    ["充电","chōng diàn","ชาร์จ",8],["蓝牙","lán yá","บลูทูธ",8],
+    ["无线","wú xiàn","ไร้สาย",8],["屏幕","píng mù","หน้าจอ",8],
+    ["摄像头","shè xiàng tóu","กล้อง",8],["耳机","ěr jī","หูฟัง",8],
+    ["喇叭","lǎ ba","ลำโพง",8],["键盘","jiàn pán","แป้นพิมพ์",8],
+    ["鼠标","shǔ biāo","เมาส์",8],["打印机","dǎ yìn jī","เครื่องพิมพ์",8],
+    ["U盘","U pán","แฟลชไดรฟ์",8],["内存","nèi cún","หน่วยความจำ",8],
+
+    // LEVEL 9: Culture & Society
+    ["文化","wén huà","วัฒนธรรม",9],["传统","chuán tǒng","ประเพณี",9],
+    ["历史","lì shǐ","ประวัติศาสตร์",9],["艺术","yì shù","ศิลปะ",9],
+    ["音乐","yīn yuè","ดนตรี",9],["绘画","huì huà","การวาดภาพ",9],
+    ["舞蹈","wǔ dǎo","การเต้นรำ",9],["电影","diàn yǐng","ภาพยนตร์",9],
+    ["小说","xiǎo shuō","นวนิยาย",9],["诗歌","shī gē","บทกวี",9],
+    ["宗教","zōng jiào","ศาสนา",9],["哲学","zhé xué","ปรัชญา",9],
+    ["政治","zhèng zhì","การเมือง",9],["经济","jīng jì","เศรษฐกิจ",9],
+    ["社会","shè huì","สังคม",9],["环境","huán jìng","สิ่งแวดล้อม",9],
+    ["气候变化","qì hòu biàn huà","การเปลี่ยนแปลงสภาพภูมิอากาศ",9],
+    ["可持续发展","kě chí xù fā zhǎn","การพัฒนาอย่างยั่งยืน",9],
+    ["全球化","quán qiú huà","โลกาภิวัตน์",9],["多元文化","duō yuán wén huà","พหุวัฒนธรรม",9],
+    ["民主","mín zhǔ","ประชาธิปไตย",9],["自由","zì yóu","เสรีภาพ",9],
+    ["平等","píng děng","ความเท่าเทียม",9],["正义","zhèng yì","ความยุติธรรม",9],
+    ["人权","rén quán","สิทธิมนุษยชน",9],["教育","jiào yù","การศึกษา",9],
+    ["科学","kē xué","วิทยาศาสตร์",9],["技术","jì shù","เทคโนโลยี",9],
+    ["创新","chuàng xīn","นวัตกรรม",9],["发展","fā zhǎn","การพัฒนา",9],
+    ["节日","jié rì","วันหยุดเทศกาล",9],["春节","Chūn jié","ตรุษจีน",9],
+    ["中秋节","Zhōng qiū jié","เทศกาลไหว้พระจันทร์",9],["端午节","Duān wǔ jié","เทศกาลไหว้บ๊ะจ่าง",9],
+    ["习俗","xí sú","ขนบธรรมเนียม",9],["礼仪","lǐ yí","มารยาท/พิธีกรรม",9],
+    ["儒家","Rú jiā","ลัทธิขงจื้อ",9],["道教","Dào jiào","ลัทธิเต๋า",9],
+    ["佛教","Fó jiào","พุทธศาสนา",9],["伊斯兰教","Yī sī lán jiào","อิสลาม",9],
+    ["汉字","hàn zì","อักษรจีน",9],["普通话","pǔ tōng huà","ภาษาจีนกลาง",9],
+    ["方言","fāng yán","ภาษาถิ่น",9],["粤语","Yuè yǔ","ภาษากวางตุ้ง",9],
+    ["古典","gǔ diǎn","คลาสสิก",9],["现代","xiàn dài","สมัยใหม่",9],
+    ["传承","chuán chéng","สืบทอด",9],["保护","bǎo hù","อนุรักษ์",9],
+
+    // LEVEL 10: Advanced & Academic
+    ["哲学思想","zhé xué sī xiǎng","ความคิดทางปรัชญา",10],
+    ["认识论","rèn shí lùn","ญาณวิทยา",10],
+    ["本体论","běn tǐ lùn","อภิปรัชญา",10],
+    ["辩证法","biàn zhèng fǎ","วิภาษวิธี",10],
+    ["唯物主义","wéi wù zhǔ yì","วัตถุนิยม",10],
+    ["唯心主义","wéi xīn zhǔ yì","จิตนิยม",10],
+    ["逻辑学","luó jí xué","ตรรกวิทยา",10],
+    ["方法论","fāng fǎ lùn","ระเบียบวิธี",10],
+    ["人类学","rén lèi xué","มานุษยวิทยา",10],
+    ["社会学","shè huì xué","สังคมวิทยา",10],
+    ["心理学","xīn lǐ xué","จิตวิทยา",10],
+    ["经济学","jīng jì xué","เศรษฐศาสตร์",10],
+    ["政治学","zhèng zhì xué","รัฐศาสตร์",10],
+    ["法学","fǎ xué","นิติศาสตร์",10],
+    ["医学","yī xué","แพทยศาสตร์",10],
+    ["工程学","gōng chéng xué","วิศวกรรมศาสตร์",10],
+    ["数学","shù xué","คณิตศาสตร์",10],
+    ["物理学","wù lǐ xué","ฟิสิกส์",10],
+    ["化学","huà xué","เคมี",10],
+    ["生物学","shēng wù xué","ชีววิทยา",10],
+    ["天文学","tiān wén xué","ดาราศาสตร์",10],
+    ["地理学","dì lǐ xué","ภูมิศาสตร์",10],
+    ["语言学","yǔ yán xué","ภาษาศาสตร์",10],
+    ["文学","wén xué","วรรณคดี",10],
+    ["历史学","lì shǐ xué","ประวัติศาสตร์ศาสตร์",10],
+    ["考古学","kǎo gǔ xué","โบราณคดี",10],
+    ["教育学","jiào yù xué","ศึกษาศาสตร์",10],
+    ["新闻学","xīn wén xué","นิเทศศาสตร์",10],
+    ["传播学","chuán bō xué","สื่อสารศาสตร์",10],
+    ["管理学","guǎn lǐ xué","บริหารศาสตร์",10],
+    ["战略","zhàn lüè","กลยุทธ์",10],
+    ["创业","chuàng yè","การเป็นผู้ประกอบการ",10],
+    ["领导力","lǐng dǎo lì","ภาวะผู้นำ",10],
+    ["批判性思维","pī pàn xìng sī wéi","การคิดเชิงวิพากษ์",10],
+    ["研究方法","yán jiū fāng fǎ","ระเบียบวิธีวิจัย",10],
+    ["实证主义","shí zhèng zhǔ yì","ประจักษนิยม",10],
+    ["建构主义","jiàn gòu zhǔ yì","คอนสตรัคติวิซึม",10],
+    ["后现代主义","hòu xiàn dài zhǔ yì","หลังสมัยใหม่นิยม",10],
+    ["结构主义","jié gòu zhǔ yì","โครงสร้างนิยม",10],
+    ["解构主义","jiě gòu zhǔ yì","การถอดสร้าง",10],
+    ["现象学","xiàn xiàng xué","ปรากฏการณ์วิทยา",10],
+    ["存在主义","cún zài zhǔ yì","อัตถิภาวนิยม",10],
+    ["功利主义","gōng lì zhǔ yì","ประโยชน์นิยม",10],
+    ["道德伦理","dào dé lún lǐ","จริยธรรม",10],
+    ["可行性分析","kě xíng xìng fēn xī","การวิเคราะห์ความเป็นไปได้",10],
+    ["系统思维","xì tǒng sī wéi","การคิดเชิงระบบ",10],
+    ["跨学科","kuà xué kē","ข้ามศาสตร์",10],
+    ["学术写作","xué shù xiě zuò","การเขียนเชิงวิชาการ",10],
+    ["参考文献","cān kǎo wén xiàn","บรรณานุกรม",10],
+    ["知识产权","zhī shi chǎn quán","ทรัพย์สินทางปัญญา",10],
+    ["学术诚信","xué shù chéng xìn","ความซื่อสัตย์ทางวิชาการ",10],
+  ];
+  return data.map((d,i)=>({id:i,char:d[0],pinyin:d[1],thai:d[2],level:d[3]}));
+})();
+
+// ============================================================
+// LEVELS CONFIG
+// ============================================================
+const LEVELS_CONFIG = [
+  {id:1,name:"พินอินพื้นฐาน",desc:"คำทักทาย และประโยคง่ายๆ",icon:"你",unlocked:true},
+  {id:2,name:"ตัวเลขและเวลา",desc:"นับเลข บอกเวลา และวันที่",icon:"一"},
+  {id:3,name:"อาหารและร้านอาหาร",desc:"สั่งอาหาร ชมอาหาร",icon:"吃"},
+  {id:4,name:"การเดินทาง",desc:"ถามทาง ขนส่ง สถานที่",icon:"行"},
+  {id:5,name:"การช้อปปิ้ง",desc:"ซื้อสินค้า ต่อราคา",icon:"买"},
+  {id:6,name:"สุขภาพและร่างกาย",desc:"อาการเจ็บป่วย การรักษา",icon:"健"},
+  {id:7,name:"งานและการศึกษา",desc:"ภาษาในที่ทำงาน การเรียน",icon:"工"},
+  {id:8,name:"เทคโนโลยี",desc:"ดิจิทัล AI และยุคสมัยใหม่",icon:"技"},
+  {id:9,name:"วัฒนธรรมและสังคม",desc:"ประเพณี ศิลปะ และสังคม",icon:"文"},
+  {id:10,name:"ระดับสูง",desc:"วิชาการ ปรัชญา และวิทยาศาสตร์",icon:"学"},
+];
+
+// ============================================================
+// APP STATE
+// ============================================================
+let state = {
+  currentUser: DB.get('currentUser'),
+  users: DB.get('users',[]),
+  slips: DB.get('slips',[]),
+  questions: DB.get('questions', QUESTION_BANK),
+  currentLevel: 1,
+  quizQuestions: [],
+  quizIndex: 0,
+  quizCorrect: 0,
+  quizWrong: 0,
+  quizTimes: [],
+  quizStartTime: null,
+  timer: null,
+  timerSec: 30,
+  isDailyChallenge: false,
+  editingQ: null,
+};
+
+// Seed admin
+if(!state.users.find(u=>u.email==='admin@demo.com')){
+  state.users.push({id:'admin',name:'Admin',email:'admin@demo.com',pass:'demo123',isAdmin:true,premium:true,streak:7,totalAnswered:500,totalCorrect:450,totalPoints:9800,levelProgress:{},joinDate:new Date().toISOString()});
+  DB.set('users',state.users);
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  const showNav=['home','levels','profile'].includes(id);
+  document.getElementById('bottom-nav').style.display=showNav?'flex':'none';
+  if(showNav){
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    const ni=document.getElementById('nav-'+id);
+    if(ni)ni.classList.add('active');
+  }
+}
+
+function navTo(id){
+  if(id==='profile')renderProfile();
+  if(id==='levels')renderLevels();
+  if(id==='home')renderHome();
+  showPage(id);
+}
+
+// ============================================================
+// AUTH
+// ============================================================
+function switchAuthTab(t){
+  ['login','register'].forEach(x=>{
+    document.getElementById('tab-'+x).classList.toggle('active',x===t);
+    document.getElementById('auth-'+x).style.display=x===t?'block':'none';
+  });
+}
+
+function fillDemo(){
+  document.getElementById('login-email').value='admin@demo.com';
+  document.getElementById('login-pass').value='demo123';
+}
+
+function doLogin(){
+  const email=document.getElementById('login-email').value.trim();
+  const pass=document.getElementById('login-pass').value;
+  const user=state.users.find(u=>u.email===email&&u.pass===pass);
+  if(!user){showToast('อีเมลหรือรหัสผ่านไม่ถูกต้อง');return;}
+  loginUser(user);
+}
+
+function doRegister(){
+  const name=document.getElementById('reg-name').value.trim();
+  const email=document.getElementById('reg-email').value.trim();
+  const pass=document.getElementById('reg-pass').value;
+  if(!name||!email||!pass){showToast('กรุณากรอกข้อมูลให้ครบ');return;}
+  if(pass.length<6){showToast('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร');return;}
+  if(state.users.find(u=>u.email===email)){showToast('อีเมลนี้ถูกใช้งานแล้ว');return;}
+  const user={id:'u'+Date.now(),name,email,pass,isAdmin:false,premium:false,streak:1,totalAnswered:0,totalCorrect:0,totalPoints:0,levelProgress:{},joinDate:new Date().toISOString()};
+  state.users.push(user);
+  DB.set('users',state.users);
+  loginUser(user);
+}
+
+function loginUser(user){
+  state.currentUser=user;
+  DB.set('currentUser',user);
+  renderHome();
+  renderLevels();
+  showPage('home');
+}
+
+function quickLogin(){showPage('auth');}
+
+function doLogout(){
+  state.currentUser=null;
+  DB.set('currentUser',null);
+  showPage('splash');
+}
+
+function doReset(){
+  showToast('ส่งลิงก์รีเซ็ตไปที่อีเมลแล้ว (Demo)');
+  hideModal('modal-reset');
+}
+
+// ============================================================
+// HOME
+// ============================================================
+function renderHome(){
+  const u=state.currentUser;
+  if(!u)return;
+  document.getElementById('home-username').textContent=u.name;
+  document.getElementById('streak-text').textContent=u.streak+' วันต่อเนื่อง';
+  document.getElementById('stat-answered').textContent=u.totalAnswered||0;
+  const acc=u.totalAnswered?(Math.round((u.totalCorrect/u.totalAnswered)*100))+'%':'0%';
+  document.getElementById('stat-accuracy').textContent=acc;
+  document.getElementById('stat-score').textContent=u.totalPoints||0;
+  // current level
+  let cl=1;
+  for(let i=10;i>=1;i--){if(u.levelProgress&&u.levelProgress[i]&&u.levelProgress[i].completed){cl=Math.min(i+1,10);break;}}
+  document.getElementById('stat-level').textContent=cl;
+  const lvl=LEVELS_CONFIG.find(l=>l.id===cl)||LEVELS_CONFIG[0];
+  document.getElementById('continue-level-name').textContent='เลเวล '+cl+': '+lvl.name;
+  const prog=u.levelProgress&&u.levelProgress[cl];
+  const pct=prog?Math.round((prog.answered||0)/50*100):0;
+  document.getElementById('continue-progress-text').textContent=(prog?prog.answered||0:0)+' / 50 คำถาม';
+  document.getElementById('continue-progress-bar').style.width=pct+'%';
+  // daily
+  const today=new Date().toDateString();
+  const dailyDone=u.lastDaily===today;
+  document.getElementById('daily-badge').textContent=dailyDone?'สำเร็จแล้ว':'ยังไม่ทำ';
+  document.getElementById('daily-badge').className='badge '+(dailyDone?'badge-success':'badge-gold');
+  const rnd=QUESTION_BANK[Math.floor(Math.random()*50)];
+  document.getElementById('daily-char').textContent=rnd.char;
+  // leaderboard
+  renderLBPreview();
+  // admin
+  if(u.isAdmin){
+    let adminBtn=document.getElementById('admin-quick-btn');
+    if(!adminBtn){
+      const d=document.createElement('div');
+      d.style.cssText='padding:0 0 12px;';
+      d.innerHTML='<button class="btn btn-ghost btn-sm" onclick="showPage(\'admin\');renderAdmin()" id="admin-quick-btn">Admin Panel</button>';
+      document.querySelector('.home-content').prepend(d);
+    }
+  }
+}
+
+function startDailyChallenge(){
+  const today=new Date().toDateString();
+  if(state.currentUser&&state.currentUser.lastDaily===today){showToast('ทำ Daily Challenge วันนี้แล้ว');return;}
+  state.isDailyChallenge=true;
+  state.currentLevel=0;
+  // pick 10 random from all levels
+  const shuffled=[...QUESTION_BANK].sort(()=>Math.random()-0.5).slice(0,10);
+  startQuizWith(shuffled,'Daily Challenge');
+}
+
+// ============================================================
+// LEADERBOARD
+// ============================================================
+function getLeaderboard(){
+  return [...state.users].sort((a,b)=>(b.totalPoints||0)-(a.totalPoints||0)).slice(0,10);
+}
+
+function renderLBPreview(){
+  const lb=getLeaderboard().slice(0,3);
+  const el=document.getElementById('lb-preview');
+  el.innerHTML=lb.map((u,i)=>`
+    <div class="lb-row">
+      <div class="lb-rank ${i<3?'top':''}">${i===0?'1':i===1?'2':'3'}</div>
+      <div class="member-avatar">${u.name[0]}</div>
+      <div style="font-size:14px;">${u.name}</div>
+      <div class="lb-score">${u.totalPoints||0} แต้ม</div>
+    </div>`).join('');
+}
+
+// ============================================================
+// LEVELS
+// ============================================================
+function renderLevels(){
+  const u=state.currentUser;
+  const list=document.getElementById('levels-list');
+  let unlockedUpTo=1;
+  if(u&&u.premium) unlockedUpTo=10;
+  else if(u){
+    for(let i=1;i<=10;i++){
+      if(u.levelProgress&&u.levelProgress[i]&&u.levelProgress[i].completed) unlockedUpTo=Math.min(i+1,10);
+      else break;
+    }
+  }
+  list.innerHTML=LEVELS_CONFIG.map(l=>{
+    const isUnlocked=l.id<=unlockedUpTo||(u&&u.premium);
+    const isGold=l.id>=9;
+    const prog=u&&u.levelProgress&&u.levelProgress[l.id];
+    const pct=prog?Math.round((prog.answered||0)/50*100):0;
+    const completed=prog&&prog.completed;
+    return `<div class="level-card ${isUnlocked?'':'locked'}" onclick="${isUnlocked?`startLevel(${l.id})`:`showModal('modal-unlock')`}">
+      <div class="level-icon ${isUnlocked?isGold?'gold-tier':'unlocked':''}">${isUnlocked?l.icon:'锁'}</div>
+      <div class="level-meta">
+        <div class="level-name">เลเวล ${l.id}: ${l.name}</div>
+        <div class="level-desc">${l.desc}</div>
+        ${isUnlocked?`<div class="level-progress">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+            <div style="font-size:11px;color:var(--text-3);">${prog?prog.answered||0:0}/50</div>
+            ${completed?'<div class="badge badge-success" style="font-size:10px;padding:2px 8px;">สำเร็จ</div>':''}
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>`:''}
+      </div>
+      ${!isUnlocked?`<svg class="level-lock-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>`:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>`}
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// QUIZ
+// ============================================================
+function startLevel(levelId){
+  const u=state.currentUser;
+  // Check premium (levels 2+ need at least level 1 completed unless premium)
+  if(!u||(!u.premium&&levelId>1)){
+    const prev=u&&u.levelProgress&&u.levelProgress[levelId-1];
+    if(!prev||!prev.completed){showModal('modal-unlock');return;}
+  }
+  state.isDailyChallenge=false;
+  state.currentLevel=levelId;
+  const qs=state.questions.filter(q=>q.level===levelId).sort(()=>Math.random()-0.5).slice(0,50);
+  startQuizWith(qs,'เลเวล '+levelId);
+}
+
+function startQuizWith(qs,label){
+  state.quizQuestions=qs;
+  state.quizIndex=0;
+  state.quizCorrect=0;
+  state.quizWrong=0;
+  state.quizTimes=[];
+  document.getElementById('quiz-level-badge').textContent=label;
+  showPage('quiz');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  clearInterval(state.timer);
+  const q=state.quizQuestions[state.quizIndex];
+  if(!q){showScore();return;}
+  document.getElementById('quiz-char').textContent=q.char;
+  document.getElementById('quiz-pinyin').textContent=q.pinyin;
+  document.getElementById('quiz-progress-label').textContent=(state.quizIndex+1)+' / '+state.quizQuestions.length;
+  document.getElementById('quiz-progress-bar').style.width=(((state.quizIndex)/state.quizQuestions.length)*100)+'%';
+  // Generate wrong options from other levels
+  const wrong=state.questions.filter(x=>x.id!==q.id).sort(()=>Math.random()-0.5).slice(0,3);
+  const opts=[q,...wrong].sort(()=>Math.random()-0.5);
+  const container=document.getElementById('quiz-options');
+  container.innerHTML=opts.map(o=>`
+    <button class="quiz-option" onclick="selectAnswer(${o.id},${q.id})">
+      <span>${o.thai}</span>
+    </button>`).join('');
+  // Timer
+  state.timerSec=30;
+  state.quizStartTime=Date.now();
+  updateTimerUI();
+  state.timer=setInterval(()=>{
+    state.timerSec--;
+    updateTimerUI();
+    if(state.timerSec<=0){
+      clearInterval(state.timer);
+      selectAnswer(-1,q.id);
+    }
+  },1000);
+}
+
+function updateTimerUI(){
+  const s=state.timerSec;
+  document.getElementById('timer-text').textContent=s;
+  const offset=94.2*(1-s/30);
+  document.getElementById('timer-circle').style.strokeDashoffset=offset;
+  document.getElementById('timer-circle').style.stroke=s<=10?'#9a4a4a':'var(--accent)';
+}
+
+function selectAnswer(selectedId,correctId){
+  clearInterval(state.timer);
+  const elapsed=(Date.now()-state.quizStartTime)/1000;
+  state.quizTimes.push(elapsed);
+  const isCorrect=selectedId===correctId;
+  if(isCorrect){state.quizCorrect++;showToast('ถูกต้อง');}
+  else{state.quizWrong++;}
+  // Highlight options
+  document.querySelectorAll('.quiz-option').forEach(btn=>{
+    const btnId=parseInt(btn.getAttribute('onclick').match(/\d+/)[0]);
+  });
+  // Show answer modal
+  const q=state.quizQuestions[state.quizIndex];
+  document.getElementById('answer-icon').textContent=isCorrect?'':'';
+  document.getElementById('answer-result').textContent=isCorrect?'ถูกต้อง!':'ไม่ถูก';
+  document.getElementById('answer-result').style.color=isCorrect?'#60d080':'#f09090';
+  document.getElementById('answer-zh').textContent=q.char;
+  document.getElementById('answer-pinyin').textContent=q.pinyin;
+  document.getElementById('answer-th').textContent=q.thai;
+  showModal('modal-answer');
+}
+
+function nextQuestion(){
+  hideModal('modal-answer');
+  state.quizIndex++;
+  setTimeout(renderQuestion,200);
+}
+
+function exitQuiz(){
+  clearInterval(state.timer);
+  hideModal('modal-answer');
+  navTo('levels');
+}
+
+function speakChinese(){
+  const txt=document.getElementById('quiz-char').textContent;
+  if('speechSynthesis' in window){
+    const utt=new SpeechSynthesisUtterance(txt);
+    utt.lang='zh-CN';
+    utt.rate=0.8;
+    window.speechSynthesis.speak(utt);
+  } else showToast('เบราว์เซอร์นี้ไม่รองรับเสียง');
+}
+
+// ============================================================
+// SCORE
+// ============================================================
+function showScore(){
+  const total=state.quizQuestions.length;
+  const correct=state.quizCorrect;
+  const pct=Math.round((correct/total)*100);
+  const avgTime=state.quizTimes.length?Math.round(state.quizTimes.reduce((a,b)=>a+b,0)/state.quizTimes.length):0;
+  const pts=correct*10+(pct>=80?100:pct>=60?50:0);
+  // Grade
+  let grade,msg;
+  if(pct>=90){grade='A';msg='ยอดเยี่ยม!';}
+  else if(pct>=80){grade='B';msg='ดีมาก!';}
+  else if(pct>=70){grade='C';msg='พอใช้ได้';}
+  else if(pct>=60){grade='D';msg='ต้องฝึกเพิ่ม';}
+  else{grade='F';msg='ลองใหม่อีกครั้ง';}
+  document.getElementById('score-pct').textContent=pct+'%';
+  document.getElementById('score-grade').textContent=grade;
+  document.getElementById('score-msg').textContent=msg;
+  document.getElementById('sc-correct').textContent=correct;
+  document.getElementById('sc-wrong').textContent=state.quizWrong;
+  document.getElementById('sc-time').textContent=avgTime+'s';
+  document.getElementById('sc-points').textContent=pts;
+  // Ring animation
+  setTimeout(()=>{
+    const offset=376.99*(1-pct/100);
+    document.getElementById('score-ring').style.strokeDashoffset=offset;
+    document.getElementById('score-ring').style.stroke=pct>=80?'var(--gold)':pct>=60?'var(--accent)':'var(--danger)';
+  },300);
+  // Save progress
+  const u=state.currentUser;
+  if(u){
+    u.totalAnswered=(u.totalAnswered||0)+total;
+    u.totalCorrect=(u.totalCorrect||0)+correct;
+    u.totalPoints=(u.totalPoints||0)+pts;
+    if(!u.levelProgress)u.levelProgress={};
+    if(state.currentLevel>0){
+      const prev=u.levelProgress[state.currentLevel]||{answered:0,completed:false};
+      u.levelProgress[state.currentLevel]={answered:Math.min((prev.answered||0)+total,50),completed:pct>=60};
+    }
+    if(state.isDailyChallenge) u.lastDaily=new Date().toDateString();
+    checkBadges(u);
+    state.currentUser=u;
+    DB.set('currentUser',u);
+    // Update in users array
+    const idx=state.users.findIndex(x=>x.id===u.id);
+    if(idx>=0){state.users[idx]=u;DB.set('users',state.users);}
+  }
+  const nextBtn=document.getElementById('score-next-btn');
+  if(state.isDailyChallenge){nextBtn.textContent='กลับหน้าหลัก';nextBtn.onclick=()=>navTo('home');}
+  else if(state.currentLevel>=10){nextBtn.style.display='none';}
+  else{nextBtn.textContent='เลเวล '+(state.currentLevel+1);}
+  showPage('score');
+}
+
+function handleScoreNext(){
+  if(state.isDailyChallenge){navTo('home');return;}
+  const next=state.currentLevel+1;
+  if(next>10){navTo('levels');return;}
+  startLevel(next);
+}
+
+function replayLevel(){
+  if(state.isDailyChallenge){startDailyChallenge();return;}
+  startLevel(state.currentLevel);
+}
+
+// ============================================================
+// BADGES
+// ============================================================
+const BADGES_DEF=[
+  {id:'first',name:'ก้าวแรก',cond:u=>u.totalAnswered>=1},
+  {id:'c10',name:'10 ข้อ',cond:u=>u.totalAnswered>=10},
+  {id:'c100',name:'100 ข้อ',cond:u=>u.totalAnswered>=100},
+  {id:'perfect',name:'เพอร์เฟกต์',cond:u=>u.levelProgress&&Object.values(u.levelProgress).some(p=>p.answered>=50&&p.completed)},
+  {id:'streak7',name:'7 วัน',cond:u=>u.streak>=7},
+  {id:'streak30',name:'30 วัน',cond:u=>u.streak>=30},
+  {id:'pts1000',name:'1000 แต้ม',cond:u=>u.totalPoints>=1000},
+  {id:'premium',name:'Premium',cond:u=>u.premium},
+];
+
+function checkBadges(u){
+  if(!u.badges)u.badges=[];
+  BADGES_DEF.forEach(b=>{if(b.cond(u)&&!u.badges.includes(b.id))u.badges.push(b.id);});
+}
+
+// ============================================================
+// PROFILE
+// ============================================================
+function renderProfile(){
+  const u=state.currentUser;
+  if(!u)return;
+  document.getElementById('profile-avatar').textContent=u.name[0];
+  document.getElementById('profile-name').textContent=u.name;
+  document.getElementById('profile-email').textContent=u.email;
+  document.getElementById('profile-plan-badge').textContent=u.premium?'Premium':'Free';
+  document.getElementById('profile-plan-badge').className='badge '+(u.premium?'badge-gold':'badge-silver');
+  document.getElementById('p-stat-answered').textContent=u.totalAnswered||0;
+  const acc=u.totalAnswered?Math.round((u.totalCorrect/u.totalAnswered)*100)+'%':'0%';
+  document.getElementById('p-stat-acc').textContent=acc;
+  document.getElementById('p-stat-streak').textContent=u.streak||0;
+  document.getElementById('p-stat-pts').textContent=u.totalPoints||0;
+  // Badges
+  const bg=document.getElementById('badge-grid');
+  bg.innerHTML=BADGES_DEF.map(b=>{
+    const earned=u.badges&&u.badges.includes(b.id);
+    return `<div class="badge-item ${earned?'earned':'locked-b'}">
+      <div class="badge-icon">${earned?'★':'○'}</div>
+      <div class="badge-name">${b.name}</div>
+    </div>`;
+  }).join('');
+  // Leaderboard full
+  const lb=getLeaderboard();
+  document.getElementById('lb-full').innerHTML=lb.map((usr,i)=>`
+    <div class="lb-row">
+      <div class="lb-rank ${i<3?'top':''}">${i+1}</div>
+      <div class="member-avatar">${usr.name[0]}</div>
+      <div style="font-size:14px;${usr.id===u.id?'color:var(--silver-bright);font-weight:500;':''}">${usr.name}${usr.id===u.id?' (คุณ)':''}</div>
+      <div class="lb-score">${usr.totalPoints||0}</div>
+    </div>`).join('');
+}
+
+// ============================================================
+// UPLOAD SLIP
+// ============================================================
+function handleFileSelect(e){
+  const file=e.target.files[0];
+  if(!file)return;
+  document.getElementById('upload-label').textContent=file.name;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    document.getElementById('slip-img').src=ev.target.result;
+    document.getElementById('slip-preview').style.display='block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function submitSlip(){
+  const file=document.getElementById('slip-file').files[0];
+  if(!file){showToast('กรุณาเลือกไฟล์สลิป');return;}
+  const u=state.currentUser;
+  const slip={id:'s'+Date.now(),userId:u.id,userName:u.name,note:document.getElementById('slip-note').value,date:new Date().toISOString(),status:'pending',fileName:file.name};
+  state.slips.push(slip);
+  DB.set('slips',state.slips);
+  showToast('ส่งสลิปเรียบร้อย รอการอนุมัติ');
+  setTimeout(()=>navTo('home'),1500);
+}
+
+// ============================================================
+// ADMIN
+// ============================================================
+function renderAdmin(){showPage('admin');adminTab('members');}
+
+function adminTab(tab){
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('active'));
+  event.target.classList.add('active');
+  const c=document.getElementById('admin-content');
+  if(tab==='members'){
+    c.innerHTML=`<div class="section-title">สมาชิกทั้งหมด (${state.users.length})</div>`+
+      state.users.map(u=>`
+        <div class="member-row">
+          <div class="member-avatar">${u.name[0]}</div>
+          <div style="flex:1;">
+            <div style="font-size:14px;">${u.name}</div>
+            <div style="font-size:11px;color:var(--text-3);">${u.email}</div>
+          </div>
+          <div class="badge ${u.premium?'badge-gold':'badge-silver'}" style="margin-right:8px;">${u.premium?'Premium':'Free'}</div>
+          ${!u.premium&&!u.isAdmin?`<button class="btn btn-sm btn-success" onclick="approvePremium('${u.id}')">ปลดล็อก</button>`:''}
+        </div>`).join('');
+  }else if(tab==='slips'){
+    c.innerHTML=`<div class="section-title">สลิปรอตรวจสอบ</div>`+
+      (state.slips.length?state.slips.map(s=>`
+        <div class="slip-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div style="font-size:14px;font-weight:500;">${s.userName}</div>
+            <div class="badge ${s.status==='pending'?'badge-silver':s.status==='approved'?'badge-success':'badge-danger'}">${s.status==='pending'?'รอ':s.status==='approved'?'อนุมัติ':'ปฏิเสธ'}</div>
+          </div>
+          <div style="font-size:12px;color:var(--text-2);margin-bottom:8px;">${new Date(s.date).toLocaleDateString('th-TH')} · ${s.fileName}</div>
+          ${s.note?`<div style="font-size:12px;color:var(--text-3);margin-bottom:12px;">${s.note}</div>`:''}
+          ${s.status==='pending'?`<div style="display:flex;gap:8px;">
+            <button class="btn btn-sm btn-success" style="flex:1;" onclick="approveSlip('${s.id}')">อนุมัติ</button>
+            <button class="btn btn-sm btn-danger" style="flex:1;" onclick="rejectSlip('${s.id}')">ปฏิเสธ</button>
+          </div>`:''}
+        </div>`).join(''):'<div style="text-align:center;color:var(--text-3);padding:40px 0;font-size:13px;">ไม่มีสลิปรอตรวจสอบ</div>');
+  }else if(tab==='questions'){
+    c.innerHTML=`
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div class="section-title" style="margin:0;">คำถามทั้งหมด (${state.questions.length})</div>
+        <button class="btn btn-sm btn-primary" onclick="openAddQ(null)">+ เพิ่ม</button>
+      </div>`+
+      state.questions.slice(0,30).map(q=>`
+        <div class="member-row">
+          <div class="zh" style="font-size:20px;width:40px;text-align:center;color:var(--silver-bright);">${q.char}</div>
+          <div style="flex:1;">
+            <div style="font-size:13px;">${q.pinyin}</div>
+            <div style="font-size:12px;color:var(--text-3);">${q.thai}</div>
+          </div>
+          <div class="badge badge-silver" style="margin-right:8px;">L${q.level}</div>
+          <button class="btn btn-ghost btn-sm" onclick="openAddQ(${q.id})">แก้ไข</button>
+        </div>`).join('')+
+      `<div style="text-align:center;color:var(--text-3);padding:20px 0;font-size:12px;">แสดง 30 จาก ${state.questions.length} ข้อ</div>`;
+  }else{
+    const total=state.users.reduce((a,u)=>(a+u.totalAnswered||0),0);
+    const totalPts=state.users.reduce((a,u)=>(a+(u.totalPoints||0)),0);
+    const prem=state.users.filter(u=>u.premium).length;
+    c.innerHTML=`
+      <div class="section-title">สถิติภาพรวม</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="stat-card"><div class="stat-card-num">${state.users.length}</div><div class="stat-card-label">สมาชิกทั้งหมด</div></div>
+        <div class="stat-card"><div class="stat-card-num">${prem}</div><div class="stat-card-label">Premium</div></div>
+        <div class="stat-card"><div class="stat-card-num">${total}</div><div class="stat-card-label">คำถามที่ตอบ</div></div>
+        <div class="stat-card"><div class="stat-card-num">${state.slips.length}</div><div class="stat-card-label">สลิปทั้งหมด</div></div>
+        <div class="stat-card"><div class="stat-card-num">${totalPts}</div><div class="stat-card-label">แต้มรวม</div></div>
+        <div class="stat-card"><div class="stat-card-num">${state.questions.length}</div><div class="stat-card-label">คำถาม</div></div>
+      </div>`;
+  }
+}
+
+function approveSlip(id){
+  const slip=state.slips.find(s=>s.id===id);
+  if(!slip)return;
+  slip.status='approved';
+  const u=state.users.find(x=>x.id===slip.userId);
+  if(u){u.premium=true;DB.set('users',state.users);}
+  if(state.currentUser&&state.currentUser.id===slip.userId){state.currentUser.premium=true;DB.set('currentUser',state.currentUser);}
+  DB.set('slips',state.slips);
+  showToast('อนุมัติแล้ว');
+  adminTab('slips');
+}
+
+function rejectSlip(id){
+  const slip=state.slips.find(s=>s.id===id);
+  if(slip){slip.status='rejected';DB.set('slips',state.slips);}
+  showToast('ปฏิเสธแล้ว');
+  adminTab('slips');
+}
+
+function approvePremium(uid){
+  const u=state.users.find(x=>x.id===uid);
+  if(u){u.premium=true;DB.set('users',state.users);}
+  if(state.currentUser&&state.currentUser.id===uid){state.currentUser.premium=true;DB.set('currentUser',state.currentUser);}
+  showToast('ปลดล็อก Premium แล้ว');
+  adminTab('members');
+}
+
+function openAddQ(id){
+  state.editingQ=id;
+  if(id!==null){
+    const q=state.questions.find(x=>x.id===id);
+    if(q){
+      document.getElementById('q-char').value=q.char;
+      document.getElementById('q-pinyin').value=q.pinyin;
+      document.getElementById('q-thai').value=q.thai;
+      document.getElementById('q-level').value=q.level;
+    }
+  } else {
+    document.getElementById('q-char').value='';
+    document.getElementById('q-pinyin').value='';
+    document.getElementById('q-thai').value='';
+    document.getElementById('q-level').value=1;
+  }
+  showModal('modal-add-q');
+}
+
+function saveQuestion(){
+  const char=document.getElementById('q-char').value.trim();
+  const pinyin=document.getElementById('q-pinyin').value.trim();
+  const thai=document.getElementById('q-thai').value.trim();
+  const level=parseInt(document.getElementById('q-level').value);
+  if(!char||!pinyin||!thai){showToast('กรุณากรอกข้อมูลให้ครบ');return;}
+  if(state.editingQ!==null){
+    const q=state.questions.find(x=>x.id===state.editingQ);
+    if(q){q.char=char;q.pinyin=pinyin;q.thai=thai;q.level=level;}
+  } else {
+    state.questions.push({id:Date.now(),char,pinyin,thai,level});
+  }
+  DB.set('questions',state.questions);
+  hideModal('modal-add-q');
+  showToast('บันทึกแล้ว');
+  adminTab('questions');
+}
+
+// ============================================================
+// MODALS
+// ============================================================
+function showModal(id){document.getElementById(id).classList.add('open');}
+function hideModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});
+});
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.onload=()=>{
+  if(state.currentUser){
+    renderHome();
+    renderLevels();
+    showPage('home');
+  }
+  // Drag upload
+  const zone=document.getElementById('upload-zone');
+  if(zone){
+    zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('dragover');});
+    zone.addEventListener('dragleave',()=>zone.classList.remove('dragover'));
+    zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('dragover');const f=e.dataTransfer.files[0];if(f){document.getElementById('slip-file').files=e.dataTransfer.files;handleFileSelect({target:{files:[f]}});}});
+  }
+};
+</script>
+</body>
+</html>
